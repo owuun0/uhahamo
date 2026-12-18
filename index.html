@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>장비 재료 계산기 — 모비노기</title>
-<meta name="claude:search" content="모비노기 장비 재료 계산기. 직업, 방어구 종류, 잔영·해연·서리·혹한 등급별 제작 개수를 고르고 영혼석·마력석 시세와 보유량을 입력하면 모자란 재료 구매 비용을 데카로 계산합니다. 밝은 배경의 표 형태 계산 도구입니다.">
+<meta name="claude:search" content="모비노기 장비 재료 계산기. 직업, 방어구 종류, 해연·서리·혹한 등급별 제작 개수를 고르고 영혼석·마력석 시세와 보유량을 입력하면 모자란 재료 구매 비용을 데카로 계산합니다. 밝은 배경의 표 형태 계산 도구입니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
-:root{--bg:#fff;--panel:#fff;--panel-2:#F3F6FB;--line:#D8E0EC;--line-soft:#E8EDF5;--ink:#18203A;--ink-2:#4C5A78;--ink-3:#7C89A3;--gold:#A9761A;--gold-dim:#DFC391;--gold-tint:#FBF3E1;--janyeong:#2A7CC7;--haeyeon:#6B4BC0;--seori:#1B9AAA;--hokhan:#3A4FB5;--abyss:#D2662F;--fiodh:#2E9C62;--rundi:#2C7FD0;--peron:#7B52CE;--valley:#c0e5ff;--peca:#fbbc04;--danger:#C94B4B;--shadow:0 1px 2px rgba(24,32,58,.05),0 1px 8px rgba(24,32,58,.04);--radius:10px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#fff;--panel:#fff;--panel-2:#F3F6FB;--line:#D8E0EC;--line-soft:#E8EDF5;--ink:#18203A;--ink-2:#4C5A78;--ink-3:#7C89A3;--gold:#A9761A;--gold-dim:#DFC391;--gold-tint:#FBF3E1;--haeyeon:#6B4BC0;--seori:#1B9AAA;--hokhan:#3A4FB5;--abyss:#D2662F;--fiodh:#2E9C62;--rundi:#2C7FD0;--peron:#7B52CE;--valley:#c0e5ff;--peca:#fbbc04;--danger:#C94B4B;--shadow:0 1px 2px rgba(24,32,58,.05),0 1px 8px rgba(24,32,58,.04);--radius:10px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg)}
@@ -61,7 +61,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding-bottom:
 .counts{display:flex;flex-wrap:wrap;gap:8px;padding:9px 13px 4px}
 .cnt{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:999px;padding:2px 5px 2px 13px;background:var(--panel)}
 .cnt .cl{font-size:14px;font-weight:700;padding-right:7px;white-space:nowrap}
-.cnt.g-잔영 .cl{color:var(--janyeong)}.cnt.g-해연 .cl{color:var(--haeyeon)}.cnt.g-서리 .cl{color:var(--seori)}.cnt.g-혹한 .cl{color:var(--hokhan)}
+.cnt.g-해연 .cl{color:var(--haeyeon)}.cnt.g-서리 .cl{color:var(--seori)}.cnt.g-혹한 .cl{color:var(--hokhan)}
 .cnt.zero{opacity:.6}
 .stp{appearance:none;border:0;background:transparent;color:var(--ink-2);flex:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font:inherit;font-size:18px;line-height:1;display:grid;place-items:center}
 .stp:hover{background:var(--panel-2);color:var(--ink)}
@@ -134,7 +134,6 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 <div class="chars" id="chars"></div>
 <div class="bar">
   <span class="bar-lab">한 번에 넣기</span>
-  <button type="button" class="ghost" data-grade="잔영">잔영</button>
   <button type="button" class="ghost" data-grade="해연">해연</button>
   <button type="button" class="ghost" data-grade="서리">서리</button>
   <button type="button" class="ghost" data-grade="혹한">혹한</button>
@@ -165,61 +164,61 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 </div>
 <script>
 const MATERIALS=[
-{id:'탐닉',name:'탐닉의 마력석',group:'어비스',price:250,owned:0},
-{id:'망집',name:'망집의 마력석',group:'어비스',price:123,owned:0},
-{id:'복종',name:'복종의 마력석',group:'어비스',price:102,owned:0},
-{id:'동토',name:'동토의 영혼석',group:'계곡',price:12,owned:0},
-{id:'한파',name:'한파의 영혼석',group:'계곡',price:11,owned:0},
-{id:'복수',name:'복수의 영혼석',group:'페카',price:28,owned:0},
-{id:'모독',name:'모독의 영혼석',group:'페카',price:27,owned:0},
-{id:'허상',name:'허상의 마력석',group:'어비스',price:56,owned:0},
-{id:'포식',name:'포식의 마력석',group:'어비스',price:100,owned:0},
-{id:'심해',name:'심해의 마력석',group:'어비스',price:130,owned:0},
-{id:'야생',name:'야생의 영혼석',group:'피오드',price:11,owned:0},
-{id:'삼림',name:'삼림의 영혼석',group:'피오드',price:11,owned:0},
-{id:'공명',name:'공명의 영혼석',group:'룬다',price:8,owned:0},
-{id:'파동',name:'파동의 영혼석',group:'룬다',price:11,owned:0},
-{id:'망령',name:'망령의 영혼석',group:'페론',price:13,owned:0},
-{id:'원념',name:'원념의 영혼석',group:'페론',price:14,owned:0}];
+{id:'탐닉',name:'탐닉의 마력석',group:'어비스',price:32,owned:0},
+{id:'망집',name:'망집의 마력석',group:'어비스',price:104,owned:0},
+{id:'복종',name:'복종의 마력석',group:'어비스',price:247,owned:0},
+{id:'동토',name:'동토의 영혼석',group:'계곡',price:24,owned:0},
+{id:'한파',name:'한파의 영혼석',group:'계곡',price:5,owned:0},
+{id:'복수',name:'복수의 영혼석',group:'페카',price:24,owned:0},
+{id:'모독',name:'모독의 영혼석',group:'페카',price:22,owned:0},
+{id:'허상',name:'허상의 마력석',group:'어비스',price:32,owned:0},
+{id:'포식',name:'포식의 마력석',group:'어비스',price:104,owned:0},
+{id:'심해',name:'심해의 마력석',group:'어비스',price:247,owned:0},
+{id:'야생',name:'야생의 영혼석',group:'피오드',price:24,owned:0},
+{id:'삼림',name:'삼림의 영혼석',group:'피오드',price:5,owned:0},
+{id:'공명',name:'공명의 영혼석',group:'룬다',price:24,owned:0},
+{id:'파동',name:'파동의 영혼석',group:'룬다',price:22,owned:0},
+{id:'망령',name:'망령의 영혼석',group:'페론',price:68,owned:0},
+{id:'원념',name:'원념의 영혼석',group:'페론',price:60,owned:0}];
 const MAT=Object.fromEntries(MATERIALS.map(m=>[m.id,m]));
 const ORDER=Object.fromEntries(MATERIALS.map((m,i)=>[m.id,i]));
-const SLOTS=['무기','모자','상의','장갑','하의','신발','목걸이','반지'];
+const SLOTS=['목걸이','반지','무기','모자','상의','장갑','하의','신발'];
 const ARMOR_SLOTS=['모자','상의','장갑','하의','신발'];
 const ARMOR_KINDS=['중갑','경갑','천옷'];
-const GRADES=['잔영','해연','서리','혹한'];
+const GRADES=['해연','서리','혹한'];
 const ROLE=id=>(['허상','포식','심해','탐닉','망집','복종'].includes(id)?'마력석':['망령','원념','복수','모독'].includes(id)?'A':['야생','삼림','동토','한파'].includes(id)?'B':'C');
 const QTY={
-무기:{해연:{마력석:15,A:80,B:75,C:90},잔영:{A:9,B:15,C:16},혹한:{마력석:15,A:80,B:75,C:90},서리:{A:9,B:15,C:16}},
-방어구:{해연:{마력석:8,A:40,B:35,C:55},잔영:{A:5,B:7,C:12},혹한:{마력석:8,A:40,B:35,C:55},서리:{A:5,B:7,C:12}}};
+무기:{해연:{마력석:15,A:80,B:75,C:90},혹한:{마력석:15,A:80,B:75,C:90},서리:{A:9,B:15,C:16}},
+방어구:{해연:{마력석:8,A:40,B:35,C:55},혹한:{마력석:8,A:40,B:35,C:55},서리:{A:5,B:7,C:12}}};
 const JOB_GROUPS=[
-{label:'전사 계열',jobs:['전사','대검전사','검술사','기사'],해연:['포식','망령','야생','파동'],잔영:['망령','야생','공명'],혹한:['복종','복수','파동','동토'],서리:['복수','파동','동토']},
-{label:'궁수 계열',jobs:['궁수','석궁사수','장궁병'],해연:['포식','망령','삼림','공명'],잔영:['망령','삼림','파동'],혹한:['망집','복수','공명','한파'],서리:['복수','공명','한파']},
-{label:'마법사 계열',jobs:['마법사','화염술사','빙결술사','전격술사'],해연:['심해','망령','야생','파동'],잔영:['망령','야생','공명'],혹한:['탐닉','복수','파동','동토'],서리:['복수','파동','동토']},
-{label:'힐러 계열',jobs:['힐러','사제','수도사','암흑술사'],해연:['심해','망령','삼림','공명'],잔영:['망령','삼림','파동'],혹한:['망집','복수','공명','한파'],서리:['복수','공명','한파']},
-{label:'음유시인 계열',jobs:['음유시인','댄서','악사'],해연:['허상','망령','야생','파동'],잔영:['망령','야생','공명'],혹한:['복종','복수','파동','동토'],서리:['복수','파동','동토']},
-{label:'도적 계열',jobs:['도적','격투가','듀얼블레이드'],해연:['허상','망령','삼림','파동'],잔영:['망령','삼림','파동'],혹한:['탐닉','복수','공명','한파'],서리:['복수','공명','한파']}];
+{label:'전사 계열',jobs:['전사','대검전사','검술사','기사'],해연:['포식','망령','야생','파동'],혹한:['복종','복수','파동','동토'],서리:['복수','파동','동토']},
+{label:'궁수 계열',jobs:['궁수','석궁사수','장궁병'],해연:['포식','망령','삼림','공명'],혹한:['망집','복수','공명','한파'],서리:['복수','공명','한파']},
+{label:'마법사 계열',jobs:['마법사','화염술사','빙결술사','전격술사'],해연:['심해','망령','야생','파동'],혹한:['탐닉','복수','파동','동토'],서리:['복수','파동','동토']},
+{label:'힐러 계열',jobs:['힐러','사제','수도사','암흑술사'],해연:['심해','망령','삼림','공명'],혹한:['망집','복수','공명','한파'],서리:['복수','공명','한파']},
+{label:'음유시인 계열',jobs:['음유시인','댄서','악사'],해연:['허상','망령','야생','파동'],혹한:['복종','복수','파동','동토'],서리:['복수','파동','동토']},
+{label:'도적 계열',jobs:['도적','격투가','듀얼블레이드'],해연:['허상','망령','삼림','파동'],혹한:['탐닉','복수','공명','한파'],서리:['복수','공명','한파']}];
 const JOBS=[],WEAPON={};
-for(const g of JOB_GROUPS)for(const j of g.jobs){JOBS.push(j);WEAPON[j]={해연:g.해연,잔영:g.잔영,혹한:g.혹한,서리:g.서리}}
+for(const g of JOB_GROUPS)for(const j of g.jobs){JOBS.push(j);WEAPON[j]={해연:g.해연,혹한:g.혹한,서리:g.서리}}
 const ARMOR={
-중갑:{모자:{해연:['허상','망령','삼림','파동'],잔영:['망령','삼림','파동'],혹한:['탐닉','복수','삼림','한파'],서리:['복수','삼림','한파']},
-상의:{해연:['포식','원념','삼림','파동'],잔영:['원념','삼림','파동'],혹한:['망집','모독','삼림','한파'],서리:['모독','삼림','한파']},
-장갑:{해연:['허상','망령','야생','삼림'],잔영:['망령','야생','삼림'],혹한:['탐닉','복수','동토','한파'],서리:['복수','동토','한파']},
-하의:{해연:['심해','원념','삼림','공명'],잔영:['원념','삼림','공명'],혹한:['복종','모독','삼림','동토'],서리:['모독','삼림','동토']},
-신발:{해연:['허상','망령','야생','삼림'],잔영:['망령','야생','삼림'],혹한:['탐닉','복수','동토','한파'],서리:['복수','동토','한파']}},
-경갑:{모자:{해연:['허상','망령','삼림','공명'],잔영:['망령','삼림','공명'],혹한:['탐닉','복수','삼림','동토'],서리:['복수','삼림','동토']},
-상의:{해연:['포식','원념','삼림','파동'],잔영:['원념','삼림','파동'],혹한:['망집','모독','삼림','한파'],서리:['모독','삼림','한파']},
-장갑:{해연:['포식','망령','야생','삼림'],잔영:['망령','야생','삼림'],혹한:['망집','복수','동토','한파'],서리:['복수','동토','한파']},
-하의:{해연:['심해','원념','야생','파동'],잔영:['원념','야생','파동'],혹한:['복수','모독','야생','한파'],서리:['모독','야생','한파']},
-신발:{해연:['포식','망령','야생','삼림'],잔영:['망령','야생','삼림'],혹한:['망집','복수','동토','한파'],서리:['복수','동토','한파']}},
-천옷:{모자:{해연:['허상','망령','야생','공명'],잔영:['망령','야생','공명'],혹한:['탐닉','복수','야생','동토'],서리:['복수','야생','동토']},
-상의:{해연:['포식','원념','야생','공명'],잔영:['원념','야생','공명'],혹한:['망집','모독','야생','동토'],서리:['모독','야생','동토']},
-장갑:{해연:['심해','망령','야생','삼림'],잔영:['망령','야생','삼림'],혹한:['복종','복수','동토','한파'],서리:['복수','동토','한파']},
-하의:{해연:['심해','원념','삼림','파동'],잔영:['원념','삼림','파동'],혹한:['복수','모독','삼림','한파'],서리:['모독','삼림','한파']},
-신발:{해연:['심해','망령','야생','삼림'],잔영:['망령','야생','삼림'],혹한:['복종','복수','동토','한파'],서리:['복수','동토','한파']}}};
+중갑:{모자:{해연:['허상','망령','삼림','파동'],혹한:['탐닉','복수','삼림','한파'],서리:['복수','삼림','한파']},
+상의:{해연:['포식','원념','삼림','파동'],혹한:['망집','모독','삼림','한파'],서리:['모독','삼림','한파']},
+장갑:{해연:['허상','망령','야생','삼림'],혹한:['탐닉','복수','동토','한파'],서리:['복수','동토','한파']},
+하의:{해연:['심해','원념','삼림','공명'],혹한:['복종','모독','삼림','동토'],서리:['모독','삼림','동토']},
+신발:{해연:['허상','망령','야생','삼림'],혹한:['탐닉','복수','동토','한파'],서리:['복수','동토','한파']}},
+경갑:{모자:{해연:['허상','망령','삼림','공명'],혹한:['탐닉','복수','삼림','동토'],서리:['복수','삼림','동토']},
+상의:{해연:['포식','원념','삼림','파동'],혹한:['망집','모독','삼림','한파'],서리:['모독','삼림','한파']},
+장갑:{해연:['포식','망령','야생','삼림'],혹한:['망집','복수','동토','한파'],서리:['복수','동토','한파']},
+하의:{해연:['심해','원념','야생','파동'],혹한:['복수','모독','야생','한파'],서리:['모독','야생','한파']},
+신발:{해연:['포식','망령','야생','삼림'],혹한:['망집','복수','동토','한파'],서리:['복수','동토','한파']}},
+천옷:{모자:{해연:['허상','망령','야생','공명'],혹한:['탐닉','복수','야생','동토'],서리:['복수','야생','동토']},
+상의:{해연:['포식','원념','야생','공명'],혹한:['망집','모독','야생','동토'],서리:['모독','야생','동토']},
+장갑:{해연:['심해','망령','야생','삼림'],혹한:['복종','복수','동토','한파'],서리:['복수','동토','한파']},
+하의:{해연:['심해','원념','삼림','파동'],혹한:['복수','모독','삼림','한파'],서리:['모독','삼림','한파']},
+신발:{해연:['심해','망령','야생','삼림'],혹한:['복종','복수','동토','한파'],서리:['복수','동토','한파']}}};
 const FIXED={
-목걸이:{해연:{포식:5,심해:5,망령:30,원념:30,삼림:50,파동:75},잔영:{망령:4,원념:4,삼림:10,파동:14},
+목걸이:{해연:{포식:5,심해:5,망령:30,원념:30,삼림:50,파동:75},
 혹한:{망집:5,복종:5,복수:30,모독:30,파동:50,한파:75},서리:{복수:4,모독:4,파동:10,한파:14}},
-반지:{해연:{허상:8,원념:55,야생:40,공명:60},잔영:{원념:6,야생:8,공명:12},
+반지:{해연:{허상:8,원념:55,야생:40,공명:60},
 혹한:{탐닉:8,모독:55,야생:40,동토:60},서리:{모독:6,야생:8,동토:12}}};
 function recipe(slot,grade,prof){
   const g=grade;
@@ -236,10 +235,9 @@ const zeroGrades=()=>Object.fromEntries(GRADES.map(g=>[g,0]));
 const newPlan=()=>Object.fromEntries(SLOTS.map(s=>[s,zeroGrades()]));
 const newArmor=()=>Object.fromEntries(ARMOR_SLOTS.map(s=>[s,'천옷']));
 const newOwned=()=>Object.fromEntries(MATERIALS.map(m=>[m.id,m.owned]));
-const newProfile=name=>({id:'c'+Date.now()+Math.random().toString(36).slice(2,6),name,job:'마법사',armor:newArmor(),plan:newPlan(),owned:newOwned()});
+const newProfile=name=>({id:'c'+Date.now()+Math.random().toString(36).slice(2,6),name,job:'화염술사',armor:newArmor(),plan:newPlan(),owned:newOwned()});
 function defaultState(){
   const c=newProfile('슬롯 1');
-  SLOTS.forEach(s=>c.plan[s].해연=1);
   return{price:Object.fromEntries(MATERIALS.map(m=>[m.id,m.price])),activeId:c.id,characters:[c]};
 }
 let state=defaultState();
@@ -494,7 +492,7 @@ function hydrate(saved){
   chars=chars.map(c=>{
     const f=newProfile(c.name||'이름 없음');
     f.id=c.id||f.id;
-    f.job=JOBS.includes(c.job)?c.job:'마법사';
+    f.job=JOBS.includes(c.job)?c.job:'화염술사';
     for(const s of ARMOR_SLOTS){const k=c.armor&&c.armor[s];f.armor[s]=ARMOR_KINDS.includes(k)?k:'천옷'}
     for(const s of SLOTS){const p=(c.plan&&c.plan[s])||{};for(const g of GRADES)f.plan[s][g]=clampCount(p[g])}
     for(const m of MATERIALS){const v=c.owned&&c.owned[m.id];f.owned[m.id]=v==null?0:Math.max(0,Number(v)||0)}
