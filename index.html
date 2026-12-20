@@ -112,17 +112,24 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .row .m-grid .k{font-size:14px;color:var(--ink-3)}
 .row .need,.row .left{text-align:left;font-size:16px}}
 @media (max-width:640px){.wrap{padding:18px 12px 80px}.brand h1{font-size:22px}.total .val{font-size:28px}input[type=number],.cnt input.cval,.sel select{font-size:16px}.stp{width:34px;height:34px}.bar .ghost{flex:1 1 auto;text-align:center}.bar .sep{display:none}}
+.mt{cursor:help;border-bottom:1px dotted var(--ink-3);color:var(--ink-2)}
+.mt:hover,.mt:focus{color:var(--gold);border-bottom-color:var(--gold);outline:none}
+#tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid var(--gold-dim);border-radius:8px;padding:9px 12px;box-shadow:0 4px 18px rgba(24,32,58,.16);font-size:13px;line-height:1.55;color:var(--ink);display:none;pointer-events:none}
+#tip b{display:block;font-size:14px;margin-bottom:3px}
+#tip .tl{margin-top:3px}
+#tip .tl i{font-style:normal;font-weight:700;color:var(--gold);margin-right:4px}
 </style>
 </head>
 <body>
+<div id="tip" role="tooltip"></div>
 <div class="wrap">
 <header>
   <div class="brand">
     <h1>장비 재료 계산기</h1>
     <div class="steps">
-      <p>던전 - 피오드 1.야생 2.삼림 / 룬다 1.공명 2.파동 / 서리계곡 1.동토 2.한파 </p>
-      <p>심층 - 페카 1.망령 2.원념 / 페론 1.복수 2.모독</p>
-      <p>어비스 - 즌2 정박지: 허상 동굴: 포식 물길: 심해 / 즌3 탐닉 망집 복종</p>
+      <p>던전 - 피오드 1.<span class="mt" tabindex="0" data-id="야생">야생</span> 2.<span class="mt" tabindex="0" data-id="삼림">삼림</span> / 룬다 1.<span class="mt" tabindex="0" data-id="공명">공명</span> 2.<span class="mt" tabindex="0" data-id="파동">파동</span> / 서리계곡 1.<span class="mt" tabindex="0" data-id="동토">동토</span> 2.<span class="mt" tabindex="0" data-id="한파">한파</span> </p>
+      <p>심층 - 페카 1.<span class="mt" tabindex="0" data-id="망령">망령</span> 2.<span class="mt" tabindex="0" data-id="원념">원념</span> / 페론 1.<span class="mt" tabindex="0" data-id="복수">복수</span> 2.<span class="mt" tabindex="0" data-id="모독">모독</span></p>
+      <p>어비스 - 즌2 정박지: <span class="mt" tabindex="0" data-id="허상">허상</span> 동굴: <span class="mt" tabindex="0" data-id="포식">포식</span> 물길: <span class="mt" tabindex="0" data-id="심해">심해</span> / 즌3 <span class="mt" tabindex="0" data-id="탐닉">탐닉</span> <span class="mt" tabindex="0" data-id="망집">망집</span> <span class="mt" tabindex="0" data-id="복종">복종</span></p>
       <p>:D</p>
     </div>
   </div>
@@ -502,8 +509,66 @@ function hydrate(saved){
   const activeId=chars.some(c=>c.id===saved.activeId)?saved.activeId:chars[0].id;
   return{price,activeId,characters:chars};
 }
+/* 재료 위에 마우스를 올리면 제작 가능한 장비 표시 (위의 데이터에서 자동 계산) */
+const GROUP_KIND={'전사 계열':'중','궁수 계열':'경','도적 계열':'경','마법사 계열':'천','힐러 계열':'천','음유시인 계열':'천'};
+const KIND_SHORT={중갑:'중',경갑:'경',천옷:'천'};
+const KIND_ORDER=['천','경','중'];
+const LABEL_ORDER=['목걸이','반지',...KIND_ORDER.map(k=>'무기('+k+')'),...ARMOR_SLOTS.flatMap(s=>KIND_ORDER.map(k=>s+'('+k+')'))];
+function buildUsage(){
+  const use={};
+  const add=(id,g,label)=>{((use[id]=use[id]||{})[g]=use[id][g]||new Set()).add(label)};
+  for(const g of GRADES){
+    for(const slot of ['목걸이','반지'])for(const id in FIXED[slot][g])add(id,g,slot);
+    for(const grp of JOB_GROUPS)for(const id of (grp[g]||[]))add(id,g,'무기('+GROUP_KIND[grp.label]+')');
+    for(const slot of ARMOR_SLOTS)for(const kind of ARMOR_KINDS)for(const id of ARMOR[kind][slot][g])add(id,g,slot+'('+KIND_SHORT[kind]+')');
+  }
+  return use;
+}
+function joinLabels(set){
+  const out=[];
+  for(const base of ['목걸이','반지','무기',...ARMOR_SLOTS]){
+    if(set.has(base)){out.push(base);continue}
+    const ks=KIND_ORDER.filter(k=>set.has(base+'('+k+')'));
+    if(ks.length)out.push(base+'('+ks.join(',')+')');
+  }
+  return out.join(', ');
+}
+function setupTips(){
+  const use=buildUsage(),tip=document.getElementById('tip');
+  const show=(t,x,y)=>{
+    const id=t.dataset.id,m=MAT[id];
+    tip.textContent='';
+    tip.append(el('b',null,m?m.name:id));
+    let any=false;
+    for(const g of GRADES){
+      const set=use[id]&&use[id][g];
+      if(!set)continue;
+      any=true;
+      const row=el('div','tl');
+      row.append(el('i',null,g+':'),document.createTextNode(joinLabels(set)));
+      tip.append(row);
+    }
+    if(!any)tip.append(el('div','tl','제작에 쓰이는 장비가 없습니다'));
+    tip.style.display='block';
+    const w=tip.offsetWidth,h=tip.offsetHeight;
+    let px=x+14,py=y+18;
+    if(px+w>innerWidth-8)px=Math.max(8,innerWidth-w-8);
+    if(py+h>innerHeight-8)py=Math.max(8,y-h-12);
+    tip.style.left=px+'px';tip.style.top=py+'px';
+  };
+  const hide=()=>{tip.style.display='none'};
+  for(const t of document.querySelectorAll('.mt')){
+    t.addEventListener('mouseenter',e=>show(t,e.clientX,e.clientY));
+    t.addEventListener('mousemove',e=>show(t,e.clientX,e.clientY));
+    t.addEventListener('mouseleave',hide);
+    t.addEventListener('focus',()=>{const r=t.getBoundingClientRect();show(t,r.left,r.bottom-14)});
+    t.addEventListener('blur',hide);
+    t.addEventListener('click',e=>{e.stopPropagation();if(tip.style.display==='block'&&tip._for===t){hide();tip._for=null}else{tip._for=t;show(t,e.clientX,e.clientY)}});
+  }
+  document.addEventListener('click',()=>{hide();tip._for=null});
+}
 (async function init(){
-  buildGear();buildLedger();
+  buildGear();buildLedger();setupTips();
   try{const raw=await store.get(KEY)||await store.get(OLDKEY);if(raw)state=hydrate(JSON.parse(raw))}catch(e){}
   renderAll();
 })();
